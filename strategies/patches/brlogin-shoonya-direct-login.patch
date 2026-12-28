@@ -1,0 +1,25 @@
+diff --git a/blueprints/brlogin.py b/blueprints/brlogin.py
+index 633d62fa..b07b43b0 100644
+--- a/blueprints/brlogin.py
++++ b/blueprints/brlogin.py
+@@ -824,7 +824,19 @@ def _broker_callback(broker, para=None):
+                 )
+             client_id = parts[1]  # OAuth client_id
+             shoonya_login_url = f"https://api.shoonya.com/OAuthlogin/authorize/oauth?client_id={client_id}"
+-            return redirect(shoonya_login_url)
++            # --- local patch: direct TOTP login (see strategies/patches/README) ---
++            from broker.shoonya.api.direct_login import direct_login, direct_login_enabled
++
++            if direct_login_enabled():
++                auth_token, error_message = direct_login()
++                forward_url = "broker.html"
++                if not auth_token:
++                    logger.warning(f"Shoonya direct login failed ({error_message}); falling back to OAuth")
++                    return redirect(shoonya_login_url)
++                logger.info("Shoonya direct (TOTP) login succeeded; skipping OAuth page")
++            else:
++                return redirect(shoonya_login_url)
++            # --- end local patch ---
+ 
+     elif broker == "firstock":
+         if request.method == "GET":

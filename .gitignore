@@ -1,0 +1,19 @@
+# secrets: never commit
+.env
+.env.*
+*.pem
+*_key
+*_key.pub
+openalgo_micro_key*
+.openalgo_login
+auto_login.log
+# OpenAlgo itself is cloned separately (see docs/BUILD_AND_DEPLOY.md)
+/openalgo/
+# runtime output of the strategies
+state*/
+scans/
+.hosted_backup_*
+__pycache__/
+*.pyc
+.DS_Store
+Claude outputs/
